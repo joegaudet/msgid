@@ -1,7 +1,7 @@
-/* The API reference (TypeDoc's default theme) in the marketing site's look: its palette, Inter,
-   Pico's background and text colours, and the sticky blurred nav with the logo. TypeDoc copies
-   this to api/assets/custom.css. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+/* The API reference (TypeDoc's default theme) in the marketing site's look: its palette,
+   Inter and JetBrains Mono, Pico's background and text colours, and the sticky blurred nav
+   with the logo. TypeDoc copies this to api/assets/custom.css. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
   --brand-sky: #0284c7;
@@ -40,16 +40,35 @@ body {
     sans-serif;
 }
 
+code,
+pre {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* JetBrains Mono joins => into one glyph. Code must show each character. */
+  font-variant-ligatures: none;
+}
+
+/* The bar of the marketing site (BRAND.md section 2): dark in both themes, 56px high, with the
+   same line and type. TypeDoc offsets the page and the anchors by this height. */
+:root {
+  --dim-toolbar-contents-height: 56px;
+}
+
 .tsd-page-toolbar {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: #0b0b14;
+  border-bottom-color: rgb(255 255 255 / 0.12);
+  color: #f8fafc;
+  color-scheme: dark;
 }
 
 .tsd-toolbar-contents .title {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 700;
+  color: #f8fafc;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .tsd-toolbar-contents .title::before {
@@ -60,11 +79,23 @@ body {
 }
 
 #tsd-toolbar-links a {
-  color: var(--color-text-aside);
+  color: #cbd5e1;
+  font-size: 15px;
   font-weight: 500;
 }
 
 #tsd-toolbar-links a:hover {
+  color: #f8fafc;
+}
+
+/* The search and menu buttons in the bar. The search dialog keeps the colours of the page. */
+.tsd-toolbar-contents > .tsd-widget {
+  --color-text: #f8fafc;
+  --color-icon-text: #f8fafc;
+  color: #f8fafc;
+}
+
+#tsd-search {
   color: var(--color-text);
 }
 

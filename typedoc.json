@@ -45,5 +45,7 @@
   "excludeInternal": true,
   "excludePrivate": true,
   "treatWarningsAsErrors": true,
-  "highlightLanguages": ["bash", "javascript", "json", "typescript"]
+  "highlightLanguages": ["bash", "javascript", "json", "typescript"],
+  "lightHighlightTheme": "github-light-high-contrast",
+  "darkHighlightTheme": "github-dark-high-contrast"
 }
