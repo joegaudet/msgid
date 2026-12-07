@@ -12,7 +12,7 @@
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="msgid" />
-    <meta property="og:title" content="msgid: one translator for every library's strings" />
+    <meta property="og:title" content="msgid: one translator for the strings of three libraries" />
     <meta
       property="og:description"
       content="The shared translator contract for ember-joinery, ember-formwright and real-enums. Translate their built-in strings with gettext, i18next, FormatJS, ember-intl or Lingui."
@@ -21,22 +21,20 @@
     <meta property="og:image" content="https://joegaudet.com/msgid/social-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="msgid: one translator for every library's strings." />
+    <meta
+      property="og:image:alt"
+      content="msgid: one translator for the strings of three libraries."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css"
     />
-    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
     />
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -64,11 +62,14 @@
       <div class="container hero">
         <div class="hero-copy">
           <p class="eyebrow">i18n for Joe Gaudet's libraries</p>
-          <h1>One translator for <span class="gradient-text">every library's strings</span>.</h1>
+          <h1>
+            One translator for the strings of <span class="gradient-text">three libraries</span>.
+          </h1>
           <p class="hero-sub">
             The shared translator contract for ember-joinery, ember-formwright and real-enums.
-            Translate their built-in strings with the i18n system your app already uses: gettext
-            first-class, i18next, FormatJS (and so ember-intl) and Lingui through adapters.
+            Translate their built-in strings with the i18n system that your app uses. There are
+            adapters for gettext (the main format), i18next, FormatJS (also for ember-intl) and
+            Lingui.
           </p>
           <div class="hero-actions">
             <a href="api/" role="button">API reference</a>
@@ -86,7 +87,9 @@
             <span class="prompt" aria-hidden="true">$</span>
             <code>npm i msgid</code>
           </div>
-          <p class="install-note">Then install the i18n library its adapter wraps, if any.</p>
+          <p class="install-note">
+            If your adapter wraps an i18n library, install that library too.
+          </p>
         </div>
       </div>
     </header>
@@ -94,11 +97,11 @@
     <main class="container">
       <section id="usage">
         <p class="eyebrow">Usage</p>
-        <h2>Pick an adapter, get a translator.</h2>
+        <h2>Make a translator with an adapter.</h2>
         <p>
-          A <code>Translator</code> is a locale and a <code>t(message, values)</code> function.
-          Every adapter falls back to English for a message its catalog lacks, so you can translate
-          one string at a time.
+          A <code>Translator</code> is a locale and a <code>t(message, values)</code> function. Each
+          adapter falls back to English when its catalog does not have a message, so you can
+          translate one string at a time.
         </p>
         <pre><code class="language-ts">import { format, pseudo } from 'msgid'
 
@@ -112,9 +115,9 @@ import pl from './translations/pl.json' // from `msgid po2json pl.po`
 
 const translator = gettext(pl) // locale from the .po file's Language header</code></pre>
         <p>
-          The <a href="api/">API reference</a> covers every adapter and catalog builder; the
+          The <a href="api/">API reference</a> has each adapter and catalog builder. The
           <a href="https://github.com/joegaudet/msgid/tree/main/packages/msgid#readme">README</a>
-          has the Ember, i18next, FormatJS and Lingui setup and the catalog CLI.
+          has the setup for Ember, i18next, FormatJS and Lingui, and the catalog CLI.
         </p>
       </section>
     </main>
