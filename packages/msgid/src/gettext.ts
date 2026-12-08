@@ -1,5 +1,5 @@
 import Tannin, { type TanninLocaleData } from 'tannin'
-import { format } from './format.js'
+import { format, isCount } from './format.js'
 import type { Message, Translator } from './types.js'
 
 /** Tannin (Jed 1.x) locale data: domain → key (`context\u0004msgid` or `msgid`) → forms. */
@@ -26,7 +26,7 @@ export function gettext(data: LocaleData): Translator {
       if (!Array.isArray(entry) || entry.every(form => form === '')) return format(message, values)
       const { count } = values
       const text =
-        message.plural !== undefined && typeof count === 'number'
+        message.plural !== undefined && isCount(count)
           ? forms.dcnpgettext('messages', message.context, message.message, message.plural, count)
           : forms.dcnpgettext('messages', message.context, message.message)
       return format({ id: message.id, message: text }, values)

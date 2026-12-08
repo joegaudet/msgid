@@ -36,7 +36,7 @@ export interface Translator {
 
 ## English formatting (no translator)
 
-- Plural: if `plural` is set and `values.count` is a number, use `message` when
+- Plural: if `plural` is set and `values.count` is a number that is not `NaN`, use `message` when
   `new Intl.PluralRules('en').select(count) === 'one'`, otherwise `plural`.
 - Interpolate `{name}` with `String(values[name])`; leave an unknown placeholder as written.
 
