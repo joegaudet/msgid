@@ -1,5 +1,5 @@
 import type { i18n as I18n } from 'i18next'
-import { format } from './format.js'
+import { format, isCount } from './format.js'
 import type { Message, Translator } from './types.js'
 
 /** A translator over an i18next instance, keyed by message id (see `toI18nextJson`). */
@@ -13,7 +13,7 @@ export function i18next(i18n: I18n): Translator {
       const options = {
         keySeparator: false,
         nsSeparator: false,
-        ...(typeof count === 'number' ? { count } : {}),
+        ...(isCount(count) ? { count } : {}),
       } as const
       // A miss or an empty translation comes back as '' and falls back to English. A Translator
       // returns plain text; escaping is the renderer's job.
