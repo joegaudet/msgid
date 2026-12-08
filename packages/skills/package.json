@@ -1,0 +1,56 @@
+{
+  "name": "msgid-skills",
+  "version": "0.0.0",
+  "description": "Installs the msgid agent skill into the .claude/ directory of a repo.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agent",
+    "skill",
+    "msgid",
+    "i18n"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/msgid.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://github.com/joegaudet/msgid#readme",
+  "bugs": "https://github.com/joegaudet/msgid/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "msgid-skills": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
