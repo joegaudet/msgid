@@ -51,5 +51,12 @@ export function contract(
       expect(en.t(messages.files, { count: 1 })).toBe('1 file')
       expect(en.t(messages.files, { count: 2 })).toBe('2 files')
     })
+
+    it('does not take NaN as a count, so English uses the message', () => {
+      expect(en.t(messages.files, { count: Number.NaN })).toBe(
+        format(messages.files, { count: Number.NaN }),
+      )
+      expect(en.t(messages.files, { count: Number.NaN })).toMatch(/^NaN /)
+    })
   })
 }

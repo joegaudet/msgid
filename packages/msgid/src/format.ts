@@ -1,5 +1,9 @@
 import type { Message } from './types.js'
 
+/** A plural count: a number that is not NaN. */
+export const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && !Number.isNaN(value)
+
 /** The reference English formatter. Each library's copy must match it. */
 export function format(
   message: Message,
@@ -9,7 +13,7 @@ export function format(
   const { count } = values
   const text =
     message.plural !== undefined &&
-    typeof count === 'number' &&
+    isCount(count) &&
     new Intl.PluralRules(locale).select(count) !== 'one'
       ? message.plural
       : message.message

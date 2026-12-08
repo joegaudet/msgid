@@ -37,6 +37,10 @@ describe('format', () => {
     expect(format(files)).toBe('{count} file')
   })
 
+  it('uses message when count is NaN', () => {
+    expect(format(files, { count: Number.NaN })).toBe('NaN file')
+  })
+
   it('selects with the given locale', () => {
     // In French 0 is 'one'.
     expect(format(files, { count: 0 }, 'fr')).toBe('0 file')
