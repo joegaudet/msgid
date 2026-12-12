@@ -1,11 +1,22 @@
-import { beforeAll, describe, expect, it } from 'vitest'
-import { format, type Message, type Translator } from '../src/index.js'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  format,
+  type AdapterOptions,
+  type Message,
+  type MissingMessage,
+  type Translator,
+} from '../src/index.js'
 import { messages } from './fixtures.js'
 
-/** Each adapter, over its own catalog holding the Polish in fixtures.ts, plus an empty English one. */
+type Translators = { pl: Translator; en: Translator }
+
+/**
+ * Each adapter, over its own catalog holding the Polish in fixtures.ts, plus an empty English one.
+ * `setup` passes its options to the adapter.
+ */
 export function contract(
   name: string,
-  setup: () => Promise<{ pl: Translator; en: Translator }> | { pl: Translator; en: Translator },
+  setup: (options?: AdapterOptions) => Promise<Translators> | Translators,
 ) {
   describe(`${name}: the msgid contract`, () => {
     let pl: Translator
@@ -57,6 +68,82 @@ export function contract(
         format(messages.files, { count: Number.NaN }),
       )
       expect(en.t(messages.files, { count: Number.NaN })).toMatch(/^NaN /)
+    })
+  })
+  describe(`${name}: onMissing`, () => {
+    const secret = 'ada@example.com'
+
+    it('reports the id, the locale and the operation, once for each fall back to English', async () => {
+      const onMissing = vi.fn<(missing: MissingMessage) => void>()
+      const { pl, en } = await setup({ onMissing })
+
+      // Lacking from the catalog, or held as an empty string.
+      expect(pl.t(messages.untranslated, { thing: secret })).toBe(
+        format(messages.untranslated, { thing: secret }),
+      )
+      expect(pl.t(messages.ranked, { count: 3 })).toBe(format(messages.ranked, { count: 3 }))
+      expect(en.t(messages.files, { count: 2 })).toBe('2 files')
+
+      expect(onMissing.mock.calls).toEqual([
+        [{ id: 'test.untranslated', locale: 'pl', operation: 't' }],
+        [{ id: 'test.ranked', locale: 'pl', operation: 't' }],
+        [{ id: 'test.files', locale: 'en', operation: 't' }],
+      ])
+    })
+
+    it('never passes the values or the text', async () => {
+      const onMissing = vi.fn<(missing: MissingMessage) => void>()
+      const { pl } = await setup({ onMissing })
+      const text = pl.t(messages.untranslated, { thing: secret })
+
+      expect(text).toContain(secret)
+      expect(onMissing).toHaveBeenCalledTimes(1)
+      expect(onMissing.mock.calls[0]).toHaveLength(1)
+      expect(Object.keys(onMissing.mock.calls[0]![0]).sort()).toEqual(['id', 'locale', 'operation'])
+      expect(JSON.stringify(onMissing.mock.calls)).not.toContain(secret)
+    })
+
+    it('does not report a message that has a translation', async () => {
+      const onMissing = vi.fn<(missing: MissingMessage) => void>()
+      const { pl } = await setup({ onMissing })
+
+      expect(pl.t(messages.greeting, { name: 'Ada' })).toBe('Cześć, Ada')
+      expect(pl.t(messages.files, { count: 5 })).toBe('5 plików')
+      expect(onMissing).not.toHaveBeenCalled()
+    })
+
+    it('reports each miss of the same id: it does not deduplicate', async () => {
+      const onMissing = vi.fn<(missing: MissingMessage) => void>()
+      const { pl } = await setup({ onMissing })
+
+      pl.t(messages.untranslated)
+      pl.t(messages.untranslated)
+      expect(onMissing).toHaveBeenCalledTimes(2)
+    })
+
+    it('still renders English when the callback throws', async () => {
+      const onMissing = vi.fn(() => {
+        throw new Error('the host callback failed')
+      })
+      const { pl } = await setup({ onMissing })
+
+      expect(pl.t(messages.untranslated, { thing: 'milk' })).toBe("Don't forget milk")
+      expect(onMissing).toHaveBeenCalledTimes(1)
+    })
+
+    it('renders the same text with no callback, with empty options and with a callback', async () => {
+      const cases: [Message, Record<string, unknown>?][] = [
+        [messages.untranslated, { thing: 'milk' }],
+        [messages.ranked, { count: 3 }],
+        [messages.greeting, { name: 'Ada' }],
+        [messages.files, { count: 5 }],
+      ]
+      const render = ({ pl, en }: Translators) =>
+        cases.flatMap(([m, values]) => [pl.t(m, values), en.t(m, values)])
+      const plain = render(await setup())
+
+      expect(render(await setup({}))).toEqual(plain)
+      expect(render(await setup({ onMissing: () => {} }))).toEqual(plain)
     })
   })
 }

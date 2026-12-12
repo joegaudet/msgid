@@ -33,7 +33,7 @@ interface Translator {
 
 An explicit argument wins, then the translator, then English. Every adapter falls back to English
 (`format()`) for a message its catalog lacks or holds as an empty string, so an app can translate
-one string at a time.
+one string at a time. To hear about each fall back, see [Missing translations](#missing-translations).
 
 ```ts
 import { format, pseudo } from 'msgid'
@@ -103,6 +103,53 @@ const translator = lingui(i18n) // locale is i18n.locale
 
 Load catalogs compiled by `lingui compile` (or call `i18n.setMessagesCompiler`): production builds
 of Lingui don't compile ICU strings at runtime.
+
+### Missing translations
+
+Each adapter takes an optional `onMissing` callback. The adapter calls it once for each lookup
+that falls back to English, which is a message the catalog lacks or holds as an empty string:
+
+```ts
+import { gettext } from 'msgid/gettext'
+
+const translator = gettext(pl, {
+  onMissing({ id, locale, operation }) {
+    // { id: 'joinery.calendar.previousMonth', locale: 'pl', operation: 't' }
+  },
+})
+```
+
+```ts
+type OnMissing = (missing: { id: string; locale: string; operation: 't' }) => void
+```
+
+- The callback gets the message id, the translator's locale and the operation (always `'t'`). It
+  never gets the values or the text, because they can hold personal data.
+- The string still renders as English, exactly as it does without a callback. An error that the
+  callback throws is dropped.
+- The adapter does not deduplicate: a message that renders a hundred times is reported a hundred
+  times. Keep a `Set` of `` `${locale}:${id}` `` in the callback to report each one once.
+- With i18next, a message found in a `fallbackLng` language has a translation and is not reported.
+- `format()` and `pseudo()` do no lookup, so they have no callback.
+
+`msgid` has no telemetry dependency. To see missing translations in OpenTelemetry, add the event
+in your own app, with the `@opentelemetry/api` it already has:
+
+```ts
+import { trace } from '@opentelemetry/api'
+import { i18next } from 'msgid/i18next'
+
+const seen = new Set<string>()
+
+const translator = i18next(i18n, {
+  onMissing({ id, locale }) {
+    const key = `${locale}:${id}`
+    if (seen.has(key)) return
+    seen.add(key)
+    trace.getActiveSpan()?.addEvent('i18n.missing', { 'msgid.id': id, 'msgid.locale': locale })
+  },
+})
+```
 
 ### Ember
 

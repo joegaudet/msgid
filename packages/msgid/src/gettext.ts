@@ -1,6 +1,7 @@
 import Tannin, { type TanninLocaleData } from 'tannin'
 import { format, isCount } from './format.js'
-import type { Message, Translator } from './types.js'
+import { reportMissing } from './missing.js'
+import type { AdapterOptions, Message, Translator } from './types.js'
 
 /** Tannin (Jed 1.x) locale data: domain → key (`context\u0004msgid` or `msgid`) → forms. */
 export type LocaleData = Record<
@@ -9,7 +10,7 @@ export type LocaleData = Record<
 >
 
 /** A translator over gettext locale data from `msgid po2json`; the locale is its `lang` header. */
-export function gettext(data: LocaleData): Translator {
+export function gettext(data: LocaleData, { onMissing }: AdapterOptions = {}): Translator {
   const domain = data['messages'] ?? {}
   const header = domain['']
   const lang = header && !Array.isArray(header) ? header.lang : undefined
@@ -23,7 +24,10 @@ export function gettext(data: LocaleData): Translator {
     t(message: Message, values: Record<string, unknown> = {}) {
       const key = message.context ? `${message.context}\u0004${message.message}` : message.message
       const entry = domain[key]
-      if (!Array.isArray(entry) || entry.every(form => form === '')) return format(message, values)
+      if (!Array.isArray(entry) || entry.every(form => form === '')) {
+        reportMissing(onMissing, message.id, locale)
+        return format(message, values)
+      }
       const { count } = values
       const text =
         message.plural !== undefined && isCount(count)

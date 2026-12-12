@@ -1,6 +1,7 @@
 import { format } from './format.js'
 import { icu } from './icu.js'
-import type { Message, Translator } from './types.js'
+import { reportMissing } from './missing.js'
+import type { AdapterOptions, Message, Translator } from './types.js'
 
 /** The part of a FormatJS `IntlShape` or an ember-intl service the adapter uses. */
 export interface IntlLike {
@@ -18,7 +19,7 @@ export interface IntlLike {
 }
 
 /** A translator over FormatJS (`createIntl`, react-intl) or ember-intl, keyed by message id. */
-export function intl(intl: IntlLike): Translator {
+export function intl(intl: IntlLike, { onMissing }: AdapterOptions = {}): Translator {
   return {
     get locale(): string {
       return (
@@ -42,7 +43,9 @@ export function intl(intl: IntlLike): Translator {
           },
           values,
         )
-      return text || format(message, values)
+      if (text) return text
+      reportMissing(onMissing, id, this.locale)
+      return format(message, values)
     },
   }
 }

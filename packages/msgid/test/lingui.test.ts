@@ -7,7 +7,7 @@ import { polishIcu } from './fixtures.js'
 const instance = (locale: string, messages: Record<string, string>) =>
   setupI18n({ locale, messages: { [locale]: messages } }).setMessagesCompiler(compileMessage)
 
-contract('msgid/lingui', () => ({
-  pl: lingui(instance('pl', polishIcu)),
-  en: lingui(instance('en', {})),
+contract('msgid/lingui', options => ({
+  pl: lingui(instance('pl', polishIcu), options),
+  en: lingui(instance('en', {}), options),
 }))

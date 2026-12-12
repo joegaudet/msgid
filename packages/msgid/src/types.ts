@@ -18,3 +18,22 @@ export interface Translator {
   /** The translated, interpolated string. Falls back to English itself when it has none. */
   t(message: Message, values?: Record<string, unknown>): string
 }
+
+/** A lookup that found no translation. Never holds the values or the text. */
+export interface MissingMessage {
+  /** The `id` of the message. */
+  id: string
+  /** The locale of the translator at the time of the lookup. */
+  locale: string
+  /** The translator method that did the lookup. */
+  operation: 't'
+}
+
+/** Called by an adapter each time it falls back to English. Not part of the contract. */
+export type OnMissing = (missing: MissingMessage) => void
+
+/** Options of the adapters (`gettext`, `i18next`, `intl`, `lingui`). */
+export interface AdapterOptions {
+  /** Called once for each lookup that falls back to English. What it throws is dropped. */
+  onMissing?: OnMissing
+}

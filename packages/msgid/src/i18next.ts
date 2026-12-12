@@ -1,9 +1,10 @@
 import type { i18n as I18n } from 'i18next'
 import { format, isCount } from './format.js'
-import type { Message, Translator } from './types.js'
+import { reportMissing } from './missing.js'
+import type { AdapterOptions, Message, Translator } from './types.js'
 
 /** A translator over an i18next instance, keyed by message id (see `toI18nextJson`). */
-export function i18next(i18n: I18n): Translator {
+export function i18next(i18n: I18n, { onMissing }: AdapterOptions = {}): Translator {
   return {
     get locale() {
       return i18n.language
@@ -23,7 +24,9 @@ export function i18next(i18n: I18n): Translator {
         replace: values,
         interpolation: { escapeValue: false },
       })
-      return text || format(message, values)
+      if (text) return text
+      reportMissing(onMissing, message.id, i18n.language)
+      return format(message, values)
     },
   }
 }
